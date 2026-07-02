@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AXION WAR ROOM</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: #0a0a0f;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #e0e0e0;
+      padding: 20px;
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 10% 20%, rgba(0,255,204,0.03) 0%, transparent 50%);
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #00ffcc;
+      border-bottom: 2px solid rgba(0,255,204,0.3);
+      padding-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      text-shadow: 0 0 30px rgba(0,255,204,0.2);
+    }
+    h1 span { font-size: 16px; color: #8899aa; font-weight: 400; }
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin: 25px 0;
+      flex-wrap: wrap;
+      background: rgba(20,20,30,0.6);
+      backdrop-filter: blur(10px);
+      padding: 15px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .controls input, .controls select {
+      background: #1a1a24;
+      color: #fff;
+      border: 1px solid #2a2a3a;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 180px;
+      transition: 0.2s;
+    }
+    .controls input:focus, .controls select:focus {
+      outline: none;
+      border-color: #00ffcc;
+      box-shadow: 0 0 15px rgba(0,255,204,0.1);
+    }
+    .controls button {
+      background: #00ffcc;
+      color: #0a0a0f;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 14px;
+    }
+    .controls button:hover { background: #00ddbb; transform: scale(1.02); }
+    .card {
+      background: rgba(16,18,28,0.85);
+      backdrop-filter: blur(6px);
+      border-left: 5px solid #00ffcc;
+      border-radius: 16px;
+      margin-bottom: 30px;
+      padding: 22px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+      transition: 0.3s ease;
+      animation: fadeIn 0.4s ease;
+    }
+    .card:hover { box-shadow: 0 12px 48px rgba(0,255,204,0.08); }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .ip-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #00ffcc;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ip-title .badge {
+      background: #1a2a2a;
+      color: #88ddcc;
+      font-size: 12px;
+      padding: 3px 14px;
+      border-radius: 30px;
+      border: 1px solid #00ffcc33;
+    }
+    .location-box {
+      background: rgba(0,255,204,0.04);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+      border: 1px solid rgba(0,255,204,0.08);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .location-box a { color: #66ddff; text-decoration: none; border-bottom: 1px dotted #66ddff66; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 20px;
+      background: rgba(0,0,0,0.25);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+    .grid-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .grid-item strong { color: #ffaa66; }
+    .grid-item .val { color: #ddd; text-align: right; max-width: 65%; word-break: break-word; }
+    .entry {
+      background: rgba(0,0,0,0.3);
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border-left: 3px solid #445566;
+    }
+    .entry .ts { color: #8899aa; font-size: 13px; display: block; margin-bottom: 6px; }
+    .entry .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 20px;
+      font-size: 14px;
+    }
+    .entry .details .label { color: #99aabb; }
+    .entry .details .data { color: #eee; }
+    .expand {
+      color: #66ddff;
+      cursor: pointer;
+      font-size: 13px;
+      margin-top: 8px;
+      display: inline-block;
+      transition: 0.2s;
+    }
+    .expand:hover { color: #00ffcc; text-shadow: 0 0 10px rgba(0,255,204,0.3); }
+    .raw {
+      background: #0d0d14;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      font-size: 12px;
+      margin-top: 10px;
+      display: none;
+      border: 1px solid #2a2a3a;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .no-data {
+      text-align: center;
+      padding: 60px 20px;
+      color: #667788;
+      font-size: 18px;
+    }
+    @media (max-width: 700px) {
+      .grid-2, .entry .details { grid-template-columns: 1fr; }
+      .grid-item .val { max-width: 100%; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>⚡ AXION WAR ROOM <span id="count">Loading…</span></h1>
+  <div class="controls">
+    <input type="text" id="search" placeholder="🔍 Search IP, device, location…" oninput="filterData()">
+    <select id="sort" onchange="filterData()">
+      <option value="newest">⬇ Newest first</option>
+      <option value="oldest">⬆ Oldest first</option>
+      <option value="ip">🔤 By IP</option>
+    </select>
+    <button onclick="refreshData()">⟳ Refresh</button>
+  </div>
+  <div id="dashboard"></div>
+</div>
+<script>
+let allData = [];
+
+async function fetchLogs() {
+  try {
+    const res = await fetch('/api/logs');
+    if (!res.ok) throw new Error('Network error');
+    allData = await res.json();
+    document.getElementById('count').textContent = allData.length + ' hits';
+    renderData();
+  } catch(e) {
+    document.getElementById('dashboard').innerHTML = '<div class="no-data">⚠️ Could not fetch intelligence. Ensure server is running.</div>';
+  }
+}
+
+function renderData() {
+  const searchTerm = document.getElementById('search').value.toLowerCase();
+  const sortBy = document.getElementById('sort').value;
+  let filtered = allData;
+
+  if (searchTerm) {
+    filtered = filtered.filter(d => {
+      const ip = d.ip || '';
+      const ua = d.fingerprint?.ua || '';
+      const city = d.geo?.city || '';
+      const device = parseDevice(ua);
+      return ip.includes(searchTerm) || ua.toLowerCase().includes(searchTerm) || 
+             city.toLowerCase().includes(searchTerm) || device.toLowerCase().includes(searchTerm);
+    });
+  }
+
+  if (sortBy === 'newest') filtered.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+  else if (sortBy === 'oldest') filtered.sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp));
+  else if (sortBy === 'ip') filtered.sort((a,b) => (a.ip||'').localeCompare(b.ip||''));
+
+  if (filtered.length === 0) {
+    document.getElementById('dashboard').innerHTML = '<div class="no-data">🔍 No matches found.</div>';
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach(d => {
+    const ip = d.ip || 'unknown';
+    if (!groups[ip]) groups[ip] = [];
+    groups[ip].push(d);
+  });
+
+  let html = '';
+  for (const [ip, hits] of Object.entries(groups)) {
+    const latest = hits[0];
+    const f = latest.fingerprint || {};
+    const geo = latest.geo || {};
+    const locStr = geo.city ? `${geo.city}, ${geo.region}, ${geo.country_name}` : 'N/A';
+    const zip = geo.postal || 'N/A';
+    const coords = geo.latitude && geo.longitude ? `${geo.latitude.toFixed(4)}, ${geo.longitude.toFixed(4)}` : 'N/A';
+    const mapLink = geo.latitude ? `https://www.openstreetmap.org/?mlat=${geo.latitude}&mlon=${geo.longitude}&zoom=15` : '#';
+    const device = parseDevice(f.ua || '');
+    const os = parseOS(f.ua || '');
+    const hash = f.deviceHash || 'N/A';
+
+    html += `<div class="card">
+      <div class="ip-title">🌐 ${ip} <span class="badge">${hits.length} visit${hits.length>1?'s':''}</span></div>
+      <div class="location-box">
+        <strong>📍 Location:</strong> ${locStr} (ZIP: ${zip})<br>
+        <strong>Coordinates:</strong> ${coords} <a href="${mapLink}" target="_blank">[Open Map]</a><br>
+        <strong>ISP/Org:</strong> ${geo.org||geo.isp||'N/A'} · ASN: ${geo.asn||'N/A'}
+      </div>
+      <div class="grid-2">
+        <div class="grid-item"><strong>🆔 Device ID</strong><span class="val">${hash}</span></div>
+        <div class="grid-item"><strong>📱 Device</strong><span class="val">${device}</span></div>
+        <div class="grid-item"><strong>💻 OS</strong><span class="val">${os}</span></div>
+        <div class="grid-item"><strong>📺 Screen</strong><span class="val">${f.screen||'N/A'} (${f.colorDepth||'?'}‑bit)</span></div>
+        <div class="grid-item"><strong>🔋 Battery</strong><span class="val">${f.battery?f.battery.level+'% (charging: '+f.battery.charging+')':'N/A'}</span></div>
+        <div class="grid-item"><strong>📶 Network</strong><span class="val">${f.connection?f.connection.type+' (DL:'+f.connection.downlink+'Mbps)':'N/A'}</span></div>
+        <div class="grid-item"><strong>🧠 Cores / RAM</strong><span class="val">${f.cores||'?'} cores · ${f.memory||'?'} GB</span></div>
+        <div class="grid-item"><strong>🖥️ GPU</strong><span class="val">${f.webgl?f.webgl.renderer:'N/A'}</span></div>
+        <div class="grid-item"><strong>📡 Local IPs</strong><span class="val">${(f.localIPs||[]).join(', ')||'N/A'}</span></div>
+        <div class="grid-item"><strong>🕒 Timezone</strong><span class="val">${f.timezone||'N/A'}</span></div>
+      </div>`;
+
+    hits.forEach((hit, idx) => {
+      const ff = hit.fingerprint || {};
+      html += `<div class="entry">
+        <span class="ts">🕒 ${hit.timestamp}</span>
+        <div class="details">
+          <div><span class="label">Canvas:</span> <span class="data">${ff.canvas?ff.canvas.substring(0,30)+'…':'N/A'}</span></div>
+          <div><span class="label">Audio:</span> <span class="data">${ff.audio?ff.audio.substring(0,30)+'…':'N/A'}</span></div>
+          <div><span class="label">Fonts (${(ff.fonts||[]).length}):</span> <span class="data">${(ff.fonts||[]).slice(0,5).join(', ')}${(ff.fonts||[]).length>5?' …':''}</span></div>
+          <div><span class="label">Plugins:</span> <span class="data">${(ff.plugins||[]).slice(0,3).join(', ')||'N/A'}</span></div>
+          <div><span class="label">GPS:</span> <span class="data">${ff.location?ff.location.lat+', '+ff.location.lon:'Denied/Not captured'}</span></div>
+        </div>
+        <span class="expand" onclick="toggleRaw(this)">🔽 Show raw JSON</span>
+        <div class="raw">${JSON.stringify(hit, null, 2)}</div>
+      </div>`;
+    });
+
+    html += `</div>`;
+  }
+
+  document.getElementById('dashboard').innerHTML = html;
+}
+
+function toggleRaw(el) {
+  const raw = el.nextElementSibling;
+  if (raw.style.display === 'block') {
+    raw.style.display = 'none';
+    el.textContent = '🔽 Show raw JSON';
+  } else {
+    raw.style.display = 'block';
+    el.textContent = '🔼 Hide raw JSON';
+  }
+}
+
+function parseDevice(ua) {
+  if (!ua) return 'Unknown';
+  if (ua.includes('Android')) {
+    const brandMatch = ua.match(/(Samsung|OnePlus|Xiaomi|Oppo|Vivo|Google|Huawei|Motorola|Sony|Nokia|LG)/i);
+    const modelMatch = ua.match(/SM-[A-Z0-9]+/);
+    if (brandMatch) return brandMatch[1] + (modelMatch ? ' ' + modelMatch[0] : '');
+    return modelMatch ? modelMatch[0] : 'Android Device';
+  }
+  if (ua.includes('iPhone') || ua.includes('iPad')) {
+    const modelMatch = ua.match(/iPhone(?:[0-9,]+)/);
+    return modelMatch ? modelMatch[0] : 'Apple Mobile';
+  }
+  if (ua.includes('Windows')) return 'PC (Windows)';
+  if (ua.includes('Mac')) return 'Mac';
+  if (ua.includes('Linux')) return 'Linux PC';
+  return 'Unknown Device';
+}
+
+function parseOS(ua) {
+  if (!ua) return 'Unknown';
+  if (ua.includes('Android')) {
+    const match = ua.match(/Android\s+([\d.]+)/);
+    return match ? 'Android ' + match[1] : 'Android';
+  }
+  if (ua.includes('iPhone OS')) {
+    const match = ua.match(/iPhone OS ([\d_]+)/);
+    return match ? 'iOS ' + match[1].replace(/_/g, '.') : 'iOS';
+  }
+  if (ua.includes('Windows NT')) {
+    const match = ua.match(/Windows NT ([\d.]+)/);
+    const map = {'10.0':'11','6.3':'8.1','6.2':'8','6.1':'7'};
+    return 'Windows ' + (map[match?.[1]] || match?.[1] || '');
+  }
+  if (ua.includes('Mac OS X')) {
+    const match = ua.match(/Mac OS X ([\d_]+)/);
+    return match ? 'macOS ' + match[1].replace(/_/g, '.') : 'macOS';
+  }
+  if (ua.includes('Linux')) return 'Linux';
+  return 'Unknown';
+}
+
+function filterData() { renderData(); }
+function refreshData() { fetchLogs(); }
+
+// Auto‑refresh every 15 seconds
+setInterval(fetchLogs, 15000);
+fetchLogs();
+</script>
+</body>
+</html>
